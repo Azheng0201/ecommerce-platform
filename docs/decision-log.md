@@ -10,3 +10,9 @@
 - 背景：项目初期为单体，但后期要拆分微服务。
 - 决策：使用 Maven 多模块（parent + common + product），将通用逻辑（统一返回、异常处理）抽到 common。
 - 取舍：多模块配置略繁琐，但避免了后期微服务拆分时重复造轮子。统一返回体便于前端/网关统一处理。
+
+## 2026-11-21 Day 3: 为什么选择 MyBatis-Plus 而不是 JPA
+- 背景：商品、订单等核心业务需要频繁的 CRUD 和动态 SQL。
+- 决策：引入 MyBatis-Plus 3.5.x
+- 取舍：JPA 自动化程度更高，但在复杂查询时不如 MyBatis 灵活。MyBatis-Plus 保留了手写复杂 SQL 的能力，同时提供了通用的 BaseMapper 减少样板代码，更契合当前场景。
+- 风险/避坑：分页查询必须手动配置 `MybatisPlusInterceptor` 和 `PaginationInnerInterceptor` 插件，否则 `Page` 对象不会生效，而是全表查询。
