@@ -16,3 +16,7 @@
 - 决策：引入 MyBatis-Plus 3.5.x
 - 取舍：JPA 自动化程度更高，但在复杂查询时不如 MyBatis 灵活。MyBatis-Plus 保留了手写复杂 SQL 的能力，同时提供了通用的 BaseMapper 减少样板代码，更契合当前场景。
 - 风险/避坑：分页查询必须手动配置 `MybatisPlusInterceptor` 和 `PaginationInnerInterceptor` 插件，否则 `Page` 对象不会生效，而是全表查询。
+
+## 2026-11-22 Day 4: 参数校验
+- 决策：使用 `spring-boot-starter-validation` 结合 DTO 进行参数校验，避免将实体类直接暴露给前端。
+- 机制：在 DTO 字段上使用 `@NotBlank`、`@Min` 等注解，Controller 参数加 `@Valid` 触发校验；在 `GlobalExceptionHandler` 中拦截 `MethodArgumentNotValidException` 并返回统一错误提示。
