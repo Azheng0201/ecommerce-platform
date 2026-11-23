@@ -1,0 +1,22 @@
+### 新增商品（成功）
+POST http://localhost:8081/product
+Content-Type: application/json
+
+{
+  "name": "深入理解Java虚拟机",
+  "price": 68.5,
+  "stock": 100
+}
+
+### 新增商品（校验失败测试）
+POST http://localhost:8081/product
+Content-Type: application/json
+
+{
+  "name": "测试书",
+  "price": -5,
+  "stock": 10
+}
+
+### 分页查询
+GET http://localhost:8081/product/page?pageNum=1&pageSize=5

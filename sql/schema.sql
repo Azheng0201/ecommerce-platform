@@ -9,4 +9,24 @@ CREATE TABLE `product` (
    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商品表';
 
-INSERT INTO `product` (`name`, `price`, `stock`, `status`) VALUES ('Java编程思想', 99.00, 100,1);
+-- 用户表
+CREATE TABLE `user` (
+   `id` BIGINT NOT NULL AUTO_INCREMENT,
+   `username` varchar(50) NOT NULL COMMENT '用户名',
+   `password` varchar(100) NOT NULL COMMENT '密码(加密)',
+   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+   PRIMARY KEY (`id`),
+   UNIQUE KEY `uk_username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
+
+-- 购物车表
+CREATE TABLE `cart_item` (
+   `id` BIGINT NOT NULL AUTO_INCREMENT,
+   `user_id` BIGINT NOT NULL COMMENT '用户ID',
+   `product_id` BIGINT NOT NULL COMMENT '商品ID',
+   `quantity` int NOT NULL DEFAULT '1' COMMENT '数量',
+   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+   PRIMARY KEY (`id`),
+   UNIQUE KEY `uk_user_product` (`user_id`, `product_id`) COMMENT '同一用户同一商品只占一行',
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='购物车表';

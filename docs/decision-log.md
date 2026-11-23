@@ -20,3 +20,7 @@
 ## 2026-11-22 Day 4: 参数校验
 - 决策：使用 `spring-boot-starter-validation` 结合 DTO 进行参数校验，避免将实体类直接暴露给前端。
 - 机制：在 DTO 字段上使用 `@NotBlank`、`@Min` 等注解，Controller 参数加 `@Valid` 触发校验；在 `GlobalExceptionHandler` 中拦截 `MethodArgumentNotValidException` 并返回统一错误提示。
+
+## 2026-11-23 Day 5: 第一周收尾
+- 背景：接下来开发用户和购物车。
+- 决策：完善 sql/schema.sql 文件。
