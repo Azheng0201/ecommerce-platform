@@ -24,3 +24,10 @@
 ## 2026-11-23 Day 5: 第一周收尾
 - 背景：接下来开发用户和购物车。
 - 决策：完善 sql/schema.sql 文件。
+
+## 2026-11-24 Day 6: 用户模块与 JWT 鉴权
+
+### 安全与鉴权设计
+- **密码加密**：引入 `spring-security-crypto`，使用 `BCryptPasswordEncoder` 对用户密码进行加盐哈希。
+- **无状态登录**：使用 JWT (JSON Web Token)替代传统的 Session。服务端不需要存储会话状态，非常适合后续的微服务水平扩展。
+- **拦截器鉴权**：编写 `JwtInterceptor` 拦截请求，校验 Header 中的 `Authorization` Token。若 Token 非法或过期，抛出 401 业务异常，由全局异常处理器统一返回。
