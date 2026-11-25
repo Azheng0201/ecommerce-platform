@@ -26,7 +26,8 @@ public class JwtInterceptor implements HandlerInterceptor {
             // 解析 Token
             Claims claims = JwtUtil.parseToken(token);
             // 可以将 userId 存入 request 中，方便后续 Controller 使用
-            request.setAttribute("userId", claims.get("userId"));
+            Long userId = ((Number) claims.get("userId")).longValue();
+            request.setAttribute("userId", userId);
             return true;
         } catch (Exception e) {
             throw new BusinessException(401, "登录已失效, 请重新登录");

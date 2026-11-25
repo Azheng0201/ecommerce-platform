@@ -63,7 +63,11 @@ public class ProductController {
     // 5. 根据ID查询
     @GetMapping("/{id}")
     public Result<Product> getById(@PathVariable Long id) {
-        return Result.success(productMapper.selectById(id));
+        Product product = productMapper.selectById(id);
+        if (product == null) {
+            throw new BusinessException("商品不存在");
+        }
+        return Result.success(product);
     }
 
     @GetMapping("/list")

@@ -31,3 +31,14 @@
 - **密码加密**：引入 `spring-security-crypto`，使用 `BCryptPasswordEncoder` 对用户密码进行加盐哈希。
 - **无状态登录**：使用 JWT (JSON Web Token)替代传统的 Session。服务端不需要存储会话状态，非常适合后续的微服务水平扩展。
 - **拦截器鉴权**：编写 `JwtInterceptor` 拦截请求，校验 Header 中的 `Authorization` Token。若 Token 非法或过期，抛出 401 业务异常，由全局异常处理器统一返回。
+
+
+## 2026-11-25 Day 7: 购物车与跨服务调用
+
+### 1. 跨服务通信选型
+- **决策**：使用 `RestTemplate` 进行服务间的同步 HTTP 调用。
+- **取舍**：虽然 Spring Cloud 体系推荐使用 Feign，但在项目单体拆分的早期，使用 `RestTemplate` 能最直观地理解 HTTP 调用的本质，后续接入 Nacos 后再无缝替换为 OpenFeign。
+
+### 2. 排坑与踩雷
+- **JWT Payload 类型转换异常**：拦截器从 JWT 中解析出的 `userId` 底层是 `Integer`, Controller 直接强转 `(Long)` 抛出了 `ClassCastException`。解决：使用 `((Number) obj).longValue()` 进行安全转换。
+- **唯一索引防重**：购物车依赖 DB 层的 `uk_user_product` 唯一索引，配合代码层的 `selectOne` 判断，实现同一商品数量累加，避免脏数据。
