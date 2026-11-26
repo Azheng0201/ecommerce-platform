@@ -30,3 +30,28 @@ CREATE TABLE `cart_item` (
    PRIMARY KEY (`id`),
    UNIQUE KEY `uk_user_product` (`user_id`, `product_id`) COMMENT '同一用户同一商品只占一行'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='购物车表';
+
+-- 订单主表
+CREATE TABLE `orders` (
+    `id` bigint NOT NULL AUTO_INCREMENT,
+    `order_no` varchar(64) NOT NULL COMMENT '订单号(业务唯一键)',
+    `user_id` bigint NOT NULL COMMENT '用户ID',
+    `total_amount` decimal(10, 2) NOT NULL COMMENT '订单总金额',
+    `status` tinyint NOT NULL DEFAULT '0' COMMENT '状态：0待支付，1已支付，2已取消',
+    `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_order_no` (`order_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单主表';
+
+-- 订单明细表
+CREATE TABLE `order_item` (
+    `id` bigint NOT NULL AUTO_INCREMENT,
+    `order_id` bigint NOT NULL COMMENT '订单ID',
+    `product_id` bigint NOT NULL COMMENT '商品ID',
+    `product_name` varchar(128) NOT NULL COMMENT '商品名称(冗余)',
+    `price` decimal(10, 2) NOT NULL COMMENT '下单时价格(冗余)',
+    `quantity` int NOT NULL COMMENT '购买数量',
+    PRIMARY KEY (`id`),
+    KEY `idx_order_id` (`order_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单明细表';

@@ -70,6 +70,22 @@ public class ProductController {
         return Result.success(product);
     }
 
+    // 扣减库存（供内部服务调用）
+    @PostMapping("/deduct/{id}")
+    public Result<Void> deductStock(@PathVariable Long id, @RequestParam Integer quantity) {
+        Product product = productMapper.selectById(id);
+        if (product == null) {
+            throw new BusinessException("商品不存在");
+        }
+        if (product.getStock() < quantity) {
+            throw new BusinessException("商品库存不足");
+        }
+        // 扣减库存
+        product.setStock(product.getStock() - quantity);
+        productMapper.updateById(product);
+        return Result.success();
+    }
+
     @GetMapping("/list")
     public Result<List<Product>> list() {
         List<Product> products = productMapper.selectList(null);

@@ -48,9 +48,14 @@ GET http://localhost:8082/user/test
 
 ### 添加商品到购物车（带 Token 访问）
 POST http://localhost:8082/cart/add?productId=1&quantity=2
-Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk1NjAwNTQ2LCJleHAiOjE3OTU2ODY5NDZ9.c4y4HfqOj47_onLdpOpw8MucIvqnuyyfvmhiiMgMJvw
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk1Njg5NDUwLCJleHAiOjE3OTU3NzU4NTB9.A0OV4pbXKBrgjN_ESdI04v_pohBl6U8eizS9attJU4I
 
 
 ### 再次添加同一商品 （测试数量累加）
 POST http://localhost:8082/cart/add?productId=1&quantity=3
 Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk1NjAwNTQ2LCJleHAiOjE3OTU2ODY5NDZ9.c4y4HfqOj47_onLdpOpw8MucIvqnuyyfvmhiiMgMJvw
+
+
+### 创建订单，返回订单号
+POST http://localhost:8082/order/create
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk1Njg5NDUwLCJleHAiOjE3OTU3NzU4NTB9.A0OV4pbXKBrgjN_ESdI04v_pohBl6U8eizS9attJU4I
