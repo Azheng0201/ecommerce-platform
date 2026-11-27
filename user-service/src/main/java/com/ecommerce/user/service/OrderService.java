@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.result.Result;
 import com.ecommerce.user.dto.ProductDTO;
@@ -126,5 +127,42 @@ public class OrderService {
         cartItemMapper.delete(new LambdaQueryWrapper<CartItem>().eq(CartItem::getUserId, userId));
 
         return orderNo;
+    }
+
+    /**
+     * 模拟支付回调
+     * @param orderNo 订单号
+     */
+    public void handlePaymentCallback(String orderNo) {
+        // 1. 先查询订单是否存在
+        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getOrderNo, orderNo));
+        if (order == null) {
+            throw new BusinessException("订单不存在");
+        }
+
+        // 2. 核心: CAS 状态流转 （乐观锁思想）
+        // SQL: UPDATE orders SET status = 1 WHRER order_no = ? AND status = 0
+        LambdaUpdateWrapper<Order> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(Order::getOrderNo, orderNo)
+                     .eq(Order::getStatus, 0) // 当前必须是待支付状态
+                     .set(Order::getStatus, 1); // 更新为已支付状态
+        
+        int rows = orderMapper.update(null, updateWrapper);
+
+        // 3. 判断是否更新成功
+        if (rows == 0) {
+            // 如果影响行数为0，说明订单状态已经不是 0 了
+            Order currentOrder = orderMapper.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getOrderNo, orderNo));
+            if (currentOrder.getStatus() == 1) {
+                log.warn("订单 {} 已经支付过，忽略本次重复回调", orderNo);
+                return; // 幂等处理：直接返回成功，告诉支付网关不要再发了
+            } else {
+                throw new BusinessException("订单状态异常，无法支付");
+            }
+        }
+
+        // 4. 只有真正成功的那个线程才会走到这里，执行后续业务
+        log.info("订单 {} 支付成功，准备执行后续业务...", orderNo);
+        // TODO: 增加用户积分、发送短信等...
     }
 }

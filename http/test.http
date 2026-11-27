@@ -59,3 +59,7 @@ Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0Ijox
 ### 创建订单，返回订单号
 POST http://localhost:8082/order/create
 Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk1Njg5NDUwLCJleHAiOjE3OTU3NzU4NTB9.A0OV4pbXKBrgjN_ESdI04v_pohBl6U8eizS9attJU4I
+
+
+### 模拟支付成功回调
+POST http://localhost:8082/payment/callback?orderNo=20261126184340219966

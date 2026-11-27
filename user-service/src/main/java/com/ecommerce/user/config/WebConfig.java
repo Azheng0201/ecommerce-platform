@@ -18,6 +18,6 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(jwtInterceptor)
                  .addPathPatterns("/**") // 拦截所有请求
-                 .excludePathPatterns("/user/login", "/user/register"); // 排除登录和注册请求
+                 .excludePathPatterns("/user/login", "/user/register", "/payment/callback"); 
     }
 }
