@@ -9,6 +9,11 @@ spring:
     url: jdbc:mysql://localhost:3307/ecommerce?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
     username: root
     password: root123
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      # 生产环境需要密码，本地测试先放开
 
 mybatis-plus:
   configuration:

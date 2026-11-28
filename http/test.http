@@ -63,3 +63,9 @@ Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0Ijox
 
 ### 模拟支付成功回调
 POST http://localhost:8082/payment/callback?orderNo=20261126184340219966
+
+### 通过ID查询商品信息
+GET http://localhost:8081/product/1
+
+### 测试缓存穿透
+GET http://localhost:8081/product/9999

@@ -8,6 +8,8 @@ import com.ecommerce.product.dto.ProductAddDTO;
 import com.ecommerce.product.dto.ProductUpdateDTO;
 import com.ecommerce.product.entity.Product;
 import com.ecommerce.product.mapper.ProductMapper;
+import com.ecommerce.product.service.ProductService;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
@@ -21,6 +23,7 @@ import java.util.List;
 public class ProductController {
 
     private final ProductMapper productMapper;
+    private final ProductService productService;
 
     // 1. 分页查询
     @GetMapping("/page")
@@ -63,11 +66,7 @@ public class ProductController {
     // 5. 根据ID查询
     @GetMapping("/{id}")
     public Result<Product> getById(@PathVariable Long id) {
-        Product product = productMapper.selectById(id);
-        if (product == null) {
-            throw new BusinessException("商品不存在");
-        }
-        return Result.success(product);
+        return Result.success(productService.getProductById(id));
     }
 
     // 扣减库存（供内部服务调用）
