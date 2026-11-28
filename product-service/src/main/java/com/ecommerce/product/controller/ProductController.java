@@ -13,6 +13,7 @@ import com.ecommerce.product.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,6 +25,7 @@ public class ProductController {
 
     private final ProductMapper productMapper;
     private final ProductService productService;
+    private final RedisTemplate<String, Object> redisTemplate;
 
     // 1. 分页查询
     @GetMapping("/page")
@@ -72,16 +74,14 @@ public class ProductController {
     // 扣减库存（供内部服务调用）
     @PostMapping("/deduct/{id}")
     public Result<Void> deductStock(@PathVariable Long id, @RequestParam Integer quantity) {
-        Product product = productMapper.selectById(id);
-        if (product == null) {
-            throw new BusinessException("商品不存在");
+        // 直接调用 Mapper 的原子 SQL
+        int rows = productMapper.deductStock(id, quantity);
+        
+        if (rows == 0) {
+            throw new BusinessException("库存不足或商品不存在");
         }
-        if (product.getStock() < quantity) {
-            throw new BusinessException("商品库存不足");
-        }
-        // 扣减库存
-        product.setStock(product.getStock() - quantity);
-        productMapper.updateById(product);
+        // 扣减成功后，记得删除 Redis 缓存
+        redisTemplate.delete("product:" + id);
         return Result.success();
     }
 

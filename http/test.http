@@ -69,3 +69,6 @@ GET http://localhost:8081/product/1
 
 ### 测试缓存穿透
 GET http://localhost:8081/product/9999
+
+### 商品库存扣减
+POST http://localhost:8081/product/deduct/1?quantity=1
