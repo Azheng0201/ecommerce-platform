@@ -14,6 +14,10 @@ spring:
       host: localhost
       port: 6379
       # 生产环境需要密码，本地测试先放开
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
 
 mybatis-plus:
   configuration:

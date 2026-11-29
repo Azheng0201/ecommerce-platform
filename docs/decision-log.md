@@ -98,3 +98,17 @@
 
 ### 3. 缓存一致性处理
 - 库存扣减成功后，必须同步删除 Redis 中的商品缓存，保证下次查询能回源到数据库获取最新库存。
+
+
+## 2026-11-29 Step 12: 微服务架构演进（Nacos + OpenFeign）
+
+### 1. 为什么引入 Nacos 和 OpenFeign？
+- **痛点**：之前使用 `RestTemplate` 硬编码 `http://localhost:8081` 进行跨服务调用，无法适应多实例部署、负载均衡和 IP 变更。
+- **Nacos**：作为注册中心，服务启动时自动注册自己的 IP 和端口，调用方通过服务名去 Nacos 拉取可用实例列表，实现了服务发现。
+- **OpenFeign**：声明式 HTTP 客户端。只需编写接口并加注解，底层自动实现 HTTP 请求的发送。
+
+### 2. 版本对齐
+- Spring Boot 3.2.5 对应 Spring Cloud 2023.0.1, 以及 Spring Cloud Alibaba 2023.0.1.0.
+
+### 3. 负载均衡
+- 引入 `spring-cloud-starter-loadbalancer`, Feign 发起调用时会自动轮询 Nacos 中该服务的多个健康实例，实现客户端负载均衡。
