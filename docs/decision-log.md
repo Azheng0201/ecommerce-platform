@@ -112,3 +112,18 @@
 
 ### 3. 负载均衡
 - 引入 `spring-cloud-starter-loadbalancer`, Feign 发起调用时会自动轮询 Nacos 中该服务的多个健康实例，实现客户端负载均衡。
+
+
+## 2026-11-30 Step 13: API 网关 Gateway 与统一鉴权
+
+### 1. 为什么要引入网关？
+- 隐藏内部微服务的端口，外部请求统一从 8080 网关进入。
+- 统一鉴权：将 JWT 校验从各个微服务统一上移到网关，微服务只专注业务（单一职责原则）。
+
+### 2. 网关鉴权与数据传递
+- 使用 Gateway 的 `GlobalFilter` 拦截请求。
+- 解析 JWT 成功后，把用户信息（userId）放到 Request Header，通过 `request.mutate()` 转发给下游微服务。
+- 下游微服务直接通过 `@RequestHeader` 获取用户 ID。
+
+### 3. WebFlux 编程模型
+- Spring Cloud Gateway 基于 Netty 和 WebFlux，是响应式非阻塞的，不能使用传统的 `HttpServletRequest` 和 `HandlerInterceptor`, 必须使用 `ServerWebExchange` 和 `Mono<Void>`。

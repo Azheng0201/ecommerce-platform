@@ -32,8 +32,8 @@ Content-Type: application/json
 }
 
 
-### 2.登录获取 Token
-POST http://localhost:8082/user/login
+### 2.登录获取 Token （网关）
+POST http://localhost:8080/user/login
 Content-Type: application/json
 
 {
@@ -72,3 +72,10 @@ GET http://localhost:8081/product/9999
 
 ### 商品库存扣减
 POST http://localhost:8081/product/deduct/1?quantity=1
+
+### 查询商品（网关鉴权）
+GET http://localhost:8080/product/1
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2MDQyMTYwLCJleHAiOjE3OTYxMjg1NjB9.UxnGyd3ddQ9deDRmWrvqT7JHjimpgFgnq4dc84c-WAM
+
+### 不加 Token 查询商品 (网关拦截报 401)
+GET http://localhost:8080/product/1

@@ -11,11 +11,10 @@ import com.ecommerce.common.result.Result;
 import com.ecommerce.user.entity.CartItem;
 import com.ecommerce.user.mapper.CartItemMapper;
 
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 
 @Slf4j
@@ -29,11 +28,8 @@ public class CartController {
 
     // 添加商品到购物车
     @PostMapping("/add")
-    public Result<Void> addToCart(@RequestParam Long productId, @RequestParam Integer quantity, HttpServletRequest request) {
-        // 1. 从拦截器存入的 request 中获取当前登录的 userId
-        Long userId = (Long) request.getAttribute("userId");
-
-        // 2. 跨服务调用：查询商品是否存在
+    public Result<Void> addToCart(@RequestParam Long productId, @RequestParam Integer quantity, @RequestHeader("X-User-Id") Long userId) {
+        // 1. 跨服务调用：查询商品是否存在
         String url = "http://localhost:8081/product/" + productId;
         try {
             Result<?> productResult = restTemplate.getForObject(url, Result.class);
