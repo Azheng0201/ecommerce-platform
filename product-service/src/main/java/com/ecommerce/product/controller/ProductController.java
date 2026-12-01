@@ -1,5 +1,7 @@
 package com.ecommerce.product.controller;
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ecommerce.common.exception.BusinessException;
@@ -66,9 +68,16 @@ public class ProductController {
     }
 
     // 5. 根据ID查询
+    // 使用 @SentinelResource 标注资源名，并指定限流后的兜底方法
     @GetMapping("/{id}")
+    @SentinelResource(value = "getProductById", blockHandler = "handleBlock")
     public Result<Product> getById(@PathVariable Long id) {
         return Result.success(productService.getProductById(id));
+    }
+
+    // 兜底方法 方法签名必须和原方法一致，并且多一个 BlockException 参数
+    public Result<Product> handleBlock(Long id, BlockException ex) {
+        return Result.fail(429, "请求太火爆了，请稍后再试(被 Sentinel 限流)");
     }
 
     // 扣减库存（供内部服务调用）

@@ -12,7 +12,21 @@ spring:
     nacos:
       discovery:
         server-addr: 127.0.0.1:8848
+    sentinel:
+      transport:
+        dashboard: localhost:8858
+      eager: true
+    # 开启 Feign 的 Sentinel 支持
+    openfeign:
+      sentinel:
+        enabled: true
+
 mybatis:
   configuration:
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+## 双写配置
+feign:
+  sentinel:
+    enabled: true

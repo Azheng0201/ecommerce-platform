@@ -47,8 +47,8 @@ GET http://localhost:8082/user/test
 
 
 ### 添加商品到购物车（带 Token 访问）
-POST http://localhost:8082/cart/add?productId=1&quantity=2
-Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk1OTUwMDMyLCJleHAiOjE3OTYwMzY0MzJ9.4LTxI8SxAULYHoTLd8WWFDZPEifeclNsyA9j_4OLPbw
+POST http://localhost:8080/cart/add?productId=1&quantity=2
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2MTI3NzczLCJleHAiOjE3OTYyMTQxNzN9._a2bp6S-T6MJIU5aXBmSBiiSjHbljaMC_2TajS3KXms
 
 
 ### 再次添加同一商品 （测试数量累加）

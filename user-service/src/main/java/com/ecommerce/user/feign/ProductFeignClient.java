@@ -10,7 +10,7 @@ import com.ecommerce.common.result.Result;
 import com.ecommerce.user.dto.ProductDTO;
 
 // name 指定要调用的服务名（Nacos 里的服务名）
-@FeignClient(name = "product-service")
+@FeignClient(name = "product-service", fallback = ProductFeignFallback.class) // 指定降级类
 public interface ProductFeignClient {
     
     // 这里的路径和参数必须和 product-service 里的 Controller 完全一致

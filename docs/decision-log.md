@@ -127,3 +127,15 @@
 
 ### 3. WebFlux 编程模型
 - Spring Cloud Gateway 基于 Netty 和 WebFlux，是响应式非阻塞的，不能使用传统的 `HttpServletRequest` 和 `HandlerInterceptor`, 必须使用 `ServerWebExchange` 和 `Mono<Void>`。
+
+
+## 2026-12-01 Step 14: Sentinel 流量防卫与降级
+
+### 1. 限流与熔断降级机制
+- **限流**：通过 `@SentinelResource` 结合 QPS 阈值配置，成功验证了超载流量触发 `blockHandler` 快速失败，保护了核心接口。
+- **熔断降级**：通过 Feign 整合 Sentinel，当商品服务下线时，秒级触发 `ProductFeignFallback` 兜底逻辑，避免了订单服务线程被耗尽引发雪崩。
+
+### 2. 踩坑记录：Spring Boot 3 中 Sentinel 降级配置失效
+- **现象**：商品服务宕机后，请求依然抛出 500 原生 Feign 异常，没有进入 fallback 降级类。
+- **原因**：在 Spring Cloud 2023 的版本迭代中，开启 Feign 整合 Sentinel 的配置前缀发生了变更。仅配置新版或旧版前缀有时都不生效。
+- **终极解决**：在 `application.yml` 中**同时保留新旧两套配置**，实现了“双重保险”，降级瞬间生效。
