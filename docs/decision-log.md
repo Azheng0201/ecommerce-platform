@@ -139,3 +139,20 @@
 - **现象**：商品服务宕机后，请求依然抛出 500 原生 Feign 异常，没有进入 fallback 降级类。
 - **原因**：在 Spring Cloud 2023 的版本迭代中，开启 Feign 整合 Sentinel 的配置前缀发生了变更。仅配置新版或旧版前缀有时都不生效。
 - **终极解决**：在 `application.yml` 中**同时保留新旧两套配置**，实现了“双重保险”，降级瞬间生效。
+
+
+## 2026-12-02 Step 15: RabbitMQ 异步解耦与幂等设计
+
+### 1. 业务痛点与解耦方案
+- **痛点**：原先下单同步调用扣库存，导致响应慢，且商品服务故障会直接导致下单失败。
+- **决策**：引入 RabbitMQ。订单服务创建订单后，只需向 MQ 投递一条扣库存消息，立即返回成功。
+- **收益**：接口响应时间从几十毫秒降低到 5ms 以内；起到了“削峰填谷”的作用。
+
+### 2. 消费幂等性设计
+- **机制**：RabbitMQ 在网络异常时会有重试机制。为了防止重复扣减，消费者利用 Redis 的 `setIfAbsent` (SETNX) 设置了业务唯一键 `orderNo + productId`。
+- **效果**：处理前先抢占锁，抢占成功才执行业务，执行失败则删除锁允许重试，完美保证了消费的幂等性。
+
+### 3. 排坑记录：Spring AMQP 3.1.x 安全拦截
+- **现象**：消息发送后，消费端报 `SecurityException: Attempt to deserialize unauthorized class java.util.HashMap`。
+- **原因**：Spring AMQP 高版本为防止反序列化漏洞，默认禁用了 Java 原生序列化的类白名单。发消息时默认使用的 `SimpleMessageConverter` 会附带类名元数据，触发安全校验。
+- **解决**：在生产者和消费者两端统一配置 `Jackson2JsonMessageConverter`，使用 JSON 格式传输数据，避免类名校验。

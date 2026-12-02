@@ -32,8 +32,8 @@ Content-Type: application/json
 }
 
 
-### 2.登录获取 Token （网关）
-POST http://localhost:8080/user/login
+### 2.登录获取 Token
+POST http://localhost:8082/user/login
 Content-Type: application/json
 
 {
@@ -47,9 +47,9 @@ GET http://localhost:8082/user/test
 
 
 ### 添加商品到购物车（带 Token 访问）
-POST http://localhost:8080/cart/add?productId=1&quantity=2
-Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2MTI3NzczLCJleHAiOjE3OTYyMTQxNzN9._a2bp6S-T6MJIU5aXBmSBiiSjHbljaMC_2TajS3KXms
-
+POST http://localhost:8082/cart/add?productId=1&quantity=1
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2MjEwNTU1LCJleHAiOjE3OTYyOTY5NTV9.UExKTwkrunYF-YtjqKDC8uOl02tWNmD5NscPSzkSTJg
+X-User-Id: 1
 
 ### 再次添加同一商品 （测试数量累加）
 POST http://localhost:8082/cart/add?productId=1&quantity=3
@@ -58,8 +58,8 @@ Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0Ijox
 
 ### 创建订单，返回订单号
 POST http://localhost:8082/order/create
-Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk1OTUwMDMyLCJleHAiOjE3OTYwMzY0MzJ9.4LTxI8SxAULYHoTLd8WWFDZPEifeclNsyA9j_4OLPbw
-
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2MjEwNTU1LCJleHAiOjE3OTYyOTY5NTV9.UExKTwkrunYF-YtjqKDC8uOl02tWNmD5NscPSzkSTJg
+X-User-Id: 1
 
 ### 模拟支付成功回调
 POST http://localhost:8082/payment/callback?orderNo=20261126184340219966
@@ -79,3 +79,17 @@ Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0Ijox
 
 ### 不加 Token 查询商品 (网关拦截报 401)
 GET http://localhost:8080/product/1
+
+
+### 登录获取 Token （网关）
+POST http://localhost:8080/user/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+### 添加商品到购物车（网关）
+POST http://localhost:8080/cart/add?productId=1&quantity=1
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2MjEwNTU1LCJleHAiOjE3OTYyOTY5NTV9.UExKTwkrunYF-YtjqKDC8uOl02tWNmD5NscPSzkSTJg

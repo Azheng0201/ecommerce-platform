@@ -3,15 +3,19 @@ package com.ecommerce.user.service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.result.Result;
+import com.ecommerce.user.config.RabbitMQConfig;
 import com.ecommerce.user.dto.ProductDTO;
 import com.ecommerce.user.entity.CartItem;
 import com.ecommerce.user.entity.Order;
@@ -33,6 +37,7 @@ public class OrderService {
     private final OrderItemMapper orderItemMapper;
     private final CartItemMapper cartItemMapper;
     private final ProductFeignClient productFeignClient;
+    private final RabbitTemplate rabbitTemplate;
 
     /**
      * 下单核心逻辑
@@ -77,15 +82,24 @@ public class OrderService {
         order.setStatus(0); // 0：待支付
         orderMapper.insert(order);
 
-        // 5. 扣减库存 & 保存订单明细表
+        // 5. 发送异步消息去扣减库存
         for (CartItem cartItem : cartItems) {
-            // 5.1 远程调用扣减库存 （使用 Feign）
-            Result<Void> deductResult = productFeignClient.deductStock(cartItem.getProductId(), cartItem.getQuantity());
-            if (deductResult == null || deductResult.getCode() != 200) {
-                throw new BusinessException("扣减库存失败，商品ID：" + cartItem.getProductId());
-            }
+            Map<String, Object>  msg = new HashMap<>();
+            msg.put("orderNo", orderNo);
+            msg.put("productId", cartItem.getProductId());
+            msg.put("quantity", cartItem.getQuantity());
 
-            // 5.2 保存订单明细 (使用 Feign)
+            // 发送消息
+            rabbitTemplate.convertAndSend(
+                RabbitMQConfig.STOCK_EXCHANGE,
+                RabbitMQConfig.STOCK_ROUTING_KEY,
+                msg
+            );
+            log.info("已发送扣减库存消息: 订单号={}, 商品ID={}", orderNo, cartItem.getProductId());
+        }
+
+        // 6. 保存订单明细
+        for (CartItem cartItem : cartItems) {
             Result<ProductDTO> productResult = productFeignClient.getProductById(cartItem.getProductId());
             ProductDTO product = productResult.getData();
 
@@ -98,7 +112,7 @@ public class OrderService {
             orderItemMapper.insert(orderItem);
         }
 
-        // 6. 清空当前用户的购物车
+        // 7. 清空当前用户的购物车
         cartItemMapper.delete(new LambdaQueryWrapper<CartItem>().eq(CartItem::getUserId, userId));
 
         return orderNo;

@@ -22,6 +22,11 @@ spring:
       transport:
         dashboard: localhost:8858
       eager: true # 取消懒加载，启动直接连接控制台
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
 
 mybatis-plus:
   configuration:
