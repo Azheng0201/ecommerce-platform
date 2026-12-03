@@ -93,3 +93,10 @@ Content-Type: application/json
 ### 添加商品到购物车（网关）
 POST http://localhost:8080/cart/add?productId=1&quantity=1
 Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2MjEwNTU1LCJleHAiOjE3OTYyOTY5NTV9.UExKTwkrunYF-YtjqKDC8uOl02tWNmD5NscPSzkSTJg
+
+
+### 触发同步到 Elasticsearch
+GET http://localhost:8081/product/sync-es
+
+### 搜索商品
+GET http://localhost:8081/product/search?keyword=Java

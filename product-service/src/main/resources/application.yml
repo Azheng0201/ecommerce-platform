@@ -27,7 +27,8 @@ spring:
     port: 5672
     username: guest
     password: guest
-
+  elasticsearch:
+    uris: http://localhost:9200
 mybatis-plus:
   configuration:
     # 开启下划线转驼峰命名

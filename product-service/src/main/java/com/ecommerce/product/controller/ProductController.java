@@ -9,16 +9,23 @@ import com.ecommerce.common.result.Result;
 import com.ecommerce.product.dto.ProductAddDTO;
 import com.ecommerce.product.dto.ProductUpdateDTO;
 import com.ecommerce.product.entity.Product;
+import com.ecommerce.product.entity.ProductDoc;
 import com.ecommerce.product.mapper.ProductMapper;
+import com.ecommerce.product.repository.ProductRepository;
 import com.ecommerce.product.service.ProductService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
+import org.springframework.data.elasticsearch.core.SearchHits;
+import org.springframework.data.elasticsearch.core.query.Criteria;
+import org.springframework.data.elasticsearch.core.query.CriteriaQuery;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/product")
@@ -28,6 +35,8 @@ public class ProductController {
     private final ProductMapper productMapper;
     private final ProductService productService;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final ProductRepository productRepository;
+    private final ElasticsearchOperations elasticsearchOperations;
 
     // 1. 分页查询
     @GetMapping("/page")
@@ -92,6 +101,43 @@ public class ProductController {
         // 扣减成功后，记得删除 Redis 缓存
         redisTemplate.delete("product:" + id);
         return Result.success();
+    }
+
+    // 全量同步接口
+    @GetMapping ("/sync-es")
+    public Result<String> syncToES() {
+        // 1. 查出 MySQL 所有商品
+        List<Product> products = productMapper.selectList(null);
+
+        // 2. 转换为 ES 的文档对象
+        List<ProductDoc> docs = products.stream().map(p -> {
+            ProductDoc doc = new ProductDoc();
+            BeanUtils.copyProperties(p, doc);
+            return doc;
+        }).collect(Collectors.toList());
+
+        // 3. 批量保存到 ES
+        productRepository.saveAll(docs);
+
+        return Result.success("全量同步成功，共同步数量：" + docs.size());
+    }
+
+    // 搜索接口
+    @GetMapping("/search")
+    public Result<List<ProductDoc>> search(@RequestParam String keyword) {
+        // 构建查询条件：匹配 name 字段
+        Criteria criteria = new Criteria("name").matches(keyword);
+        CriteriaQuery query = new CriteriaQuery(criteria);
+
+        // 执行搜索
+        SearchHits<ProductDoc> searchHits = elasticsearchOperations.search(query, ProductDoc.class);
+
+        // 提取结果
+        List<ProductDoc> results = searchHits.getSearchHits().stream()
+                .map(hit -> hit.getContent())
+                .collect(Collectors.toList());
+        
+        return Result.success(results);
     }
 
     @GetMapping("/list")

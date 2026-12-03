@@ -156,3 +156,16 @@
 - **现象**：消息发送后，消费端报 `SecurityException: Attempt to deserialize unauthorized class java.util.HashMap`。
 - **原因**：Spring AMQP 高版本为防止反序列化漏洞，默认禁用了 Java 原生序列化的类白名单。发消息时默认使用的 `SimpleMessageConverter` 会附带类名元数据，触发安全校验。
 - **解决**：在生产者和消费者两端统一配置 `Jackson2JsonMessageConverter`，使用 JSON 格式传输数据，避免类名校验。
+
+
+## 2026-12-03 Step 16: Elasticsearch 全文检索
+
+### 1. 为什么引入 Elasticsearch？
+- **痛点**：MySQL 的 `LIKE '%xxx%'` 查询无法走索引，全表扫描性能极差，且无法进行相关度排序。
+- **优势**：ES 基于倒排索引（Inverted Index），能实现毫秒级的全文检索，并且支持分词、高亮和复杂的聚合分析。
+
+### 2. 架构设计：MySQL 与 ES 的数据同步
+- **策略**：采用“MySQL 作为主库，ES 作为查询库”。当前阶段使用了全量同步接口将数据从 MySQL 刷入 ES。
+
+### 3. 分词器（Analyzer）
+- **默认分词**：当前使用的是 ES 自带的 `standard` 分词器，对英文是按空格切分，对中文是单字切分。
