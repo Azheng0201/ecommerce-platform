@@ -169,3 +169,14 @@
 
 ### 3. 分词器（Analyzer）
 - **默认分词**：当前使用的是 ES 自带的 `standard` 分词器，对英文是按空格切分，对中文是单字切分。
+
+
+## 2026-12-04 Step 17: 环境编排与性能压测
+
+### 1. Docker Compose 编排
+- 将项目依赖的 6 大中间件（MySQL，Redis，Nacos，Sentinel，RabbitMQ，ES）统一整理到 `docker-compose.yml` 中，实现了“一键启动开发环境”，极大提升了开发效率。
+
+### 2. 性能压测数据
+- **测试工具**：Apache JMeter。
+- **测试场景**：50 并发压测商品详情接口。
+- **测试结果**：在引入 Redis 缓存（Cache Aside 模式）后，商品详情接口的 TPS 达到 `872.2/sec`。相较于直接查 MySQL，性能提升了 `5` 倍。（个人笔记本电脑性能有限）。
