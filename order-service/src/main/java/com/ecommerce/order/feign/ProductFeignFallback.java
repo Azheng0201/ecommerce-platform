@@ -1,9 +1,9 @@
-package com.ecommerce.user.feign;
+package com.ecommerce.order.feign;
 
 import org.springframework.stereotype.Component;
 
 import com.ecommerce.common.result.Result;
-import com.ecommerce.user.dto.ProductDTO;
+import com.ecommerce.order.dto.ProductDTO;
 
 import lombok.extern.slf4j.Slf4j;
 

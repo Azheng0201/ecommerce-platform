@@ -1,4 +1,4 @@
-package com.ecommerce.user.service;
+package com.ecommerce.order.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -15,15 +15,15 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.result.Result;
-import com.ecommerce.user.config.RabbitMQConfig;
-import com.ecommerce.user.dto.ProductDTO;
-import com.ecommerce.user.entity.CartItem;
-import com.ecommerce.user.entity.Order;
-import com.ecommerce.user.entity.OrderItem;
-import com.ecommerce.user.feign.ProductFeignClient;
-import com.ecommerce.user.mapper.CartItemMapper;
-import com.ecommerce.user.mapper.OrderItemMapper;
-import com.ecommerce.user.mapper.OrderMapper;
+import com.ecommerce.order.config.RabbitMQConfig;
+import com.ecommerce.order.dto.ProductDTO;
+import com.ecommerce.order.entity.CartItem;
+import com.ecommerce.order.entity.Order;
+import com.ecommerce.order.entity.OrderItem;
+import com.ecommerce.order.feign.ProductFeignClient;
+import com.ecommerce.order.mapper.CartItemMapper;
+import com.ecommerce.order.mapper.OrderItemMapper;
+import com.ecommerce.order.mapper.OrderMapper;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -121,10 +121,12 @@ public class OrderService {
     /**
      * 模拟支付回调
      * @param orderNo 订单号
+     * @param userId 当前登录用户ID
      */
     public void handlePaymentCallback(String orderNo) {
         // 1. 先查询订单是否存在
-        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getOrderNo, orderNo));
+        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>()
+                                                .eq(Order::getOrderNo, orderNo));
         if (order == null) {
             throw new BusinessException("订单不存在");
         }

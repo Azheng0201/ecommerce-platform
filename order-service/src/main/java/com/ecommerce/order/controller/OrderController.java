@@ -1,4 +1,4 @@
-package com.ecommerce.user.controller;
+package com.ecommerce.order.controller;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce.common.result.Result;
-import com.ecommerce.user.service.OrderService;
+import com.ecommerce.order.service.OrderService;
 
 import lombok.RequiredArgsConstructor;
 

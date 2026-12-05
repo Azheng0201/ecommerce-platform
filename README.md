@@ -14,7 +14,6 @@
 |-----------------|------|
 | product-service | 商品服务 |
 | order-service   | 订单服务 |
-| stock-service   | 库存服务 |
 | gateway-service | 网关   |
 | common          | 公共依赖 |
 

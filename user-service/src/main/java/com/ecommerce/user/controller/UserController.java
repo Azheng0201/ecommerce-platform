@@ -19,6 +19,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 @RestController
@@ -69,4 +73,14 @@ public class UserController {
         data.put("username", user.getUsername());
         return Result.success(data);
     }
+
+    @GetMapping("/info")
+    public Result<User> getUserInfo(@RequestHeader("X-User-Id") Long userId) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException("用户不存在");
+        }
+        return Result.success(user);
+    }
+    
 }

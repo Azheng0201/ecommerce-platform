@@ -1,6 +1,6 @@
-package com.ecommerce.user.entity;
+package com.ecommerce.order.entity;
 
-import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -8,14 +8,14 @@ import com.baomidou.mybatisplus.annotation.TableName;
 
 import lombok.Data;
 
-@Data
-@TableName("order_item")
-public class OrderItem {
+@Data 
+@TableName("cart_item")
+public class CartItem {
     @TableId(type = IdType.AUTO)
     private Long id;
-    private Long orderId;
+    private Long userId;
     private Long productId;
-    private String productName;
-    private BigDecimal price;
     private Integer quantity;
+    private LocalDateTime createTime;
+    private LocalDateTime updateTime;
 }

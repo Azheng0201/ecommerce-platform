@@ -57,12 +57,12 @@ Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0Ijox
 
 
 ### 创建订单，返回订单号
-POST http://localhost:8082/order/create
-Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2MjEwNTU1LCJleHAiOjE3OTYyOTY5NTV9.UExKTwkrunYF-YtjqKDC8uOl02tWNmD5NscPSzkSTJg
+POST http://localhost:8080/order/create
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2NDcxMzM3LCJleHAiOjE3OTY1NTc3Mzd9.zEpx_5BLxyalY1Lwz4f7H-G4eInt-W6fEpWkUS9xGrw
 X-User-Id: 1
 
 ### 模拟支付成功回调
-POST http://localhost:8082/payment/callback?orderNo=20261126184340219966
+POST http://localhost:8080/payment/callback?orderNo=20261205195056828544
 
 ### 通过ID查询商品信息
 GET http://localhost:8081/product/1
@@ -92,8 +92,12 @@ Content-Type: application/json
 
 ### 添加商品到购物车（网关）
 POST http://localhost:8080/cart/add?productId=1&quantity=1
-Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2MjEwNTU1LCJleHAiOjE3OTYyOTY5NTV9.UExKTwkrunYF-YtjqKDC8uOl02tWNmD5NscPSzkSTJg
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2NDcxMzM3LCJleHAiOjE3OTY1NTc3Mzd9.zEpx_5BLxyalY1Lwz4f7H-G4eInt-W6fEpWkUS9xGrw
 
+### 创建订单（网关）
+POST http://localhost:8080/order/create
+Authorization: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInVzZXJJZCI6MSwiaWF0IjoxNzk2NDcxMzM3LCJleHAiOjE3OTY1NTc3Mzd9.zEpx_5BLxyalY1Lwz4f7H-G4eInt-W6fEpWkUS9xGrw
+X-User-Id: 1
 
 ### 触发同步到 Elasticsearch
 GET http://localhost:8081/product/sync-es

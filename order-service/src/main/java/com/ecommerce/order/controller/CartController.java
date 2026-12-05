@@ -1,4 +1,4 @@
-package com.ecommerce.user.controller;
+package com.ecommerce.order.controller;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -6,9 +6,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.result.Result;
-import com.ecommerce.user.entity.CartItem;
-import com.ecommerce.user.feign.ProductFeignClient;
-import com.ecommerce.user.mapper.CartItemMapper;
+import com.ecommerce.order.entity.CartItem;
+import com.ecommerce.order.feign.ProductFeignClient;
+import com.ecommerce.order.mapper.CartItemMapper;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

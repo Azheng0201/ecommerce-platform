@@ -1,4 +1,4 @@
-package com.ecommerce.user.config;
+package com.ecommerce.order.config;
 
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;

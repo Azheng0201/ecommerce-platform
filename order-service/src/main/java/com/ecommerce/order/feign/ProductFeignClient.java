@@ -1,4 +1,4 @@
-package com.ecommerce.user.feign;
+package com.ecommerce.order.feign;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.ecommerce.common.result.Result;
-import com.ecommerce.user.dto.ProductDTO;
+import com.ecommerce.order.dto.ProductDTO;
 
 // name 指定要调用的服务名（Nacos 里的服务名）
 @FeignClient(name = "product-service", fallback = ProductFeignFallback.class) // 指定降级类

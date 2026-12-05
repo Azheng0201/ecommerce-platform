@@ -17,9 +17,14 @@ spring:
         - id: user-service
           uri: lb://user-service
           predicates:
-            - Path=/user/**,/cart/**,/order/**,/payment/**
+            - Path=/user/**
         # 路由到商品服务
         - id: product-service
           uri: lb://product-service
           predicates:
             - Path=/product/**
+        # 路由到订单服务
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/order/**,/cart/**,/payment/**
