@@ -180,3 +180,18 @@
 - **测试工具**：Apache JMeter。
 - **测试场景**：50 并发压测商品详情接口。
 - **测试结果**：在引入 Redis 缓存（Cache Aside 模式）后，商品详情接口的 TPS 达到 `872.2/sec`。相较于直接查 MySQL，性能提升了 `5` 倍。（个人笔记本电脑性能有限）。
+
+## 2026-12-05 Step 18: order-service 微服务拆分
+- **现状**：user-service里面包含订单服务核心代码。
+- **决策**：将 order-service 拆分出来并完善项目（更新网关路由）
+
+
+## 2026-12-06 Step 19: 基于 AOP 的自定义 RBAC 权限控制
+
+### 1. 设计思路
+- **认证与授权分离**：网关层负责解析 JWT 进行认证，并将解析出的角色信息放入 Header（`X-User-Roles`）透传给下游微服务。微服务层不再关心 Token，直接信任网关传来的角色头。
+- **轻量级 RBAC**：没有引入沉重的 Spring Security，而是基于 Spring AOP + 自定义注解 `@RequireRole`，实现了细粒度的接口级权限控制。
+
+### 2. 核心实现
+- 使用 `@Aspect` 切面拦截标注了 `@RequireRole` 的方法。
+- 通过 `RequestContextHolder` 获取当前请求的 Header，提取角色字符串并比对。若无权限，直接抛出 `BusinessException(403)`。

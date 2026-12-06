@@ -55,3 +55,23 @@ CREATE TABLE `order_item` (
     PRIMARY KEY (`id`),
     KEY `idx_order_id` (`order_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='订单明细表';
+
+-- 角色表
+CREATE TABLE `sys_role` (
+   `id` BIGINT NOT NULL AUTO_INCREMENT,
+   `role_name` varchar(50) NOT NULL COMMENT '角色名称(如：ADMIN, USER)',
+   PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色表';
+
+-- 用户角色关联表
+CREATE TABLE `sys_user_role` (
+   `id` BIGINT NOT NULL AUTO_INCREMENT,
+   `user_id` BIGINT NOT NULL COMMENT '用户ID',
+   `role_id` BIGINT NOT NULL COMMENT '角色ID',
+   PRIMARY KEY (`id`),
+   UNIQUE KEY `uk_user_role` (`user_id`, `role_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户角色关联表';
+
+-- 初始化数据（给 admin 分配 ADMIN 角色）
+INSERT INTO `sys_role` (`id`, `role_name`) VALUES (1, 'ADMIN'), (2, 'USER');
+INSERT INTO `sys_user_role` (`user_id`, `role_id`) VALUES (1, 1); -- 假设 admin 用户的 ID 为 1

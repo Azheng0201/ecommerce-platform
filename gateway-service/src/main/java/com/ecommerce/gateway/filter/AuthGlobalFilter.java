@@ -42,10 +42,12 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         try{
             Claims claims = JwtUtil.parseToken(token);
             Long userId = ((Number) claims.get("userId")).longValue();
+            String roles = (String) claims.get("roles");
 
             // 4. 核心：将解析出的 userId 放入 Header，向下游服务传递
             ServerHttpRequest newRequest = request.mutate()
                 .header("X-User-Id", String.valueOf(userId))
+                .header("X-User-Roles", roles != null ? roles : "USER")
                 .build();
             
             return chain.filter(exchange.mutate().request(newRequest).build());

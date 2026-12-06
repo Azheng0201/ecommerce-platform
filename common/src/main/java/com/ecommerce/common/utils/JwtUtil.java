@@ -16,10 +16,11 @@ public class JwtUtil {
     public static final long EXPIRATION_TIME = 24 * 60 * 60 * 1000;
 
     // 生成 Token
-    public static String generateToken(Long userId, String username) {
+    public static String generateToken(Long userId, String username, String roleStr) {
         return Jwts.builder()
                 .subject(username)
                 .claim("userId", userId)
+                .claim("roles", roleStr)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
                 .signWith(KEY)

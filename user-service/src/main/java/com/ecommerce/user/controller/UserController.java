@@ -1,6 +1,7 @@
 package com.ecommerce.user.controller;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -13,6 +14,7 @@ import com.ecommerce.common.result.Result;
 import com.ecommerce.common.utils.JwtUtil;
 import com.ecommerce.user.dto.UserLoginDTO;
 import com.ecommerce.user.entity.User;
+import com.ecommerce.user.mapper.SysRoleMapper;
 import com.ecommerce.user.mapper.UserMapper;
 
 import jakarta.validation.Valid;
@@ -21,8 +23,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
 
 
 @RestController
@@ -33,6 +33,7 @@ public class UserController {
     private final UserMapper userMapper;
     // 密码加密器，直接 new 也可以，企业一般注册为 Bean
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final SysRoleMapper sysRoleMapper;
 
     // 注册
     @PostMapping("/register")
@@ -65,12 +66,16 @@ public class UserController {
             throw new BusinessException("密码错误");
         }
 
-        // 3. 生成 Token
-        String token = JwtUtil.generateToken(user.getId(), user.getUsername());
+        // 3. 查询用户角色
+        List<String> roles = sysRoleMapper.findRoleNamesByUserId(user.getId());
+        String roleStr = roles.isEmpty() ? "USER" : String.join(",", roles);
+
+        String token = JwtUtil.generateToken(user.getId(), user.getUsername(), roleStr);
 
         Map<String, Object> data = new HashMap<>();
         data.put("token", token);
         data.put("username", user.getUsername());
+        data.put("roles", roles);
         return Result.success(data);
     }
 

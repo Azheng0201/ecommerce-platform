@@ -4,6 +4,7 @@ import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ecommerce.common.annotation.RequireRole;
 import com.ecommerce.common.exception.BusinessException;
 import com.ecommerce.common.result.Result;
 import com.ecommerce.product.dto.ProductAddDTO;
@@ -52,6 +53,7 @@ public class ProductController {
 
     // 2. 新增商品
     @PostMapping
+    @RequireRole("ADMIN")
     public Result<Void> add(@RequestBody @Valid ProductAddDTO addDTO) {
         Product product = new Product();
         BeanUtils.copyProperties(addDTO, product);
@@ -62,6 +64,7 @@ public class ProductController {
 
     // 3. 修改商品
     @PutMapping
+    @RequireRole("ADMIN")
     public Result<Void> update(@RequestBody @Valid ProductUpdateDTO updateDTO) {
         Product product = new Product();
         BeanUtils.copyProperties(updateDTO, product);
@@ -71,6 +74,7 @@ public class ProductController {
 
     // 4. 删除商品
     @DeleteMapping("/{id}")
+    @RequireRole("ADMIN")
     public Result<Void> delete(@PathVariable Long id) {
         productMapper.deleteById(id);
         return Result.success();
